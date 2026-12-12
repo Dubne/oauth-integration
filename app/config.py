@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     authorization_url : str
     token_url : str
     redirect_uri : str
-    scoped : list[str]
+    scopes : list[str]
     timeout : int = 10
     base_api_url : str
 
