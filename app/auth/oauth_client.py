@@ -28,6 +28,29 @@ class OAuthClient:
 
         return final_url
 
+    async def exchange_code(self, code:str):
+
+        payload = {
+                "code":code,
+                "client_id": self.config.client_id,
+                "client_secret":self.config.client_secret,
+                "redirect_uri":self.config.redirect_uri,
+                "grant_type": "authorization_code",
+                    
+        }
+        response = await self.client.post(
+                self.config.token_url,
+                data=payload
+                )
+        response.raise_for_status()
+
+        tokens = response.json()
+
+        return tokens
+
+
+
+
 
         
 
