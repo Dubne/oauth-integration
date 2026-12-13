@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     scopes : list[str]
     timeout : int = 10
     base_api_url : str
+    revoke_url: str
 
     model_config = SettingsConfigDict(
         env_file=".env",

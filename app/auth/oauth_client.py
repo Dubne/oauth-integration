@@ -28,17 +28,18 @@ class OAuthClient:
 
         return final_url
 
-    async def exchange_code(self, code:str):
+    async def exchange_code(self, code:str, code_verifier: str):
 
         payload = {
                 "code":code,
                 "client_id": self.config.client_id,
-                "client_secret":self.config.client_secret,
                 "redirect_uri":self.config.redirect_uri,
+                "code_verifier": code_verifier,
                 "grant_type": "authorization_code",
-                    
         }
-        response = await self.client.post(
+        if self.config.client_secret:
+            payload["client_secret"] = self.config.client_secret
+        response = await self.http_client.post(
                 self.config.token_url,
                 data=payload
                 )
@@ -47,6 +48,39 @@ class OAuthClient:
         tokens = response.json()
 
         return tokens
+
+    async def refresh_access_token(self, refresh_token: str):
+        payload = {
+            "client_id": self.config.client_id,
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token"
+        }
+        if self.config.client_secret:
+            payload["client_secret"] = self.config.client_secret
+        response = await self.http_client.post(
+            self.config.token_url,
+            data=payload
+        )
+
+        response.raise_for_status()
+
+        tokens = response.json()
+
+        return tokens
+
+    async def revoke_token(self, token:str):
+        payload = {
+            "token": token
+        }
+
+        response = await self.http_client.post(
+            self.config.revoke_url,
+            data=payload,
+        )
+
+        response.raise_for_status()
+
+
 
 
 
