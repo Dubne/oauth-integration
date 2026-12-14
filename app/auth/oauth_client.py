@@ -1,4 +1,5 @@
 from urllib.parse import urlencode
+from .models import OAuthConnection, OAuthTokenResponse
 
 class OAuthClient:
     def __init__(self, http_client, config):
@@ -45,8 +46,7 @@ class OAuthClient:
                 )
         response.raise_for_status()
 
-        tokens = response.json()
-
+        tokens = OAuthTokenResponse.model_validate(response.json())
         return tokens
 
     async def refresh_access_token(self, refresh_token: str):
@@ -64,8 +64,7 @@ class OAuthClient:
 
         response.raise_for_status()
 
-        tokens = response.json()
-
+        tokens = OAuthTokenResponse.model_validate(response.json())
         return tokens
 
     async def revoke_token(self, token:str):
